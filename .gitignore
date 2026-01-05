@@ -1,0 +1,38 @@
+# Docker
+data/
+
+# Credentials and secrets
+*.jwt
+*.json
+.env
+!.env.example
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# IDE and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Backups
+*.backup
+*.bak
+
+# Temporary files
+tmp/
+temp/
+
+# Binaries
+ziti-edge-tunnel
+
+# Presentations
+*.pptx
+*.ppt
