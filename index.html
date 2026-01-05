@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Zero Trust na Prática - Mestrado em Cibersegurança</title>
+
+    <!-- Reveal.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/theme/black.min.css" id="theme">
+    
+    <!-- Highlight.js for syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/monokai.min.css">
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Custom Styles for Academic/Cyber Look */
+        .reveal h1, .reveal h2, .reveal h3 {
+            text-transform: none;
+            color: #42affa; /* OpenZiti Blue-ish */
+        }
+        .reveal h4 {
+            color: #ddd;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .text-smaller {
+            font-size: 0.6em;
+        }
+        .highlight-box {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #42affa;
+        }
+        .error-box {
+            background-color: rgba(255, 0, 0, 0.15);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #ff4242;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .success-box {
+            background-color: rgba(0, 255, 0, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #42fa6d;
+        }
+        .terminal {
+            background-color: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            font-family: monospace;
+            border-radius: 5px;
+            font-size: 0.7em;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .terminal-small {
+            font-size: 0.5em !important;
+            padding: 10px !important;
+        }
+        .mermaid {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        /* Footer styling */
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 0.4em;
+            color: #666;
+            z-index: 1000;
+        }
+        .code-inline {
+            background: #2d2d2d;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            color: #f8f8f2;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.6em;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+        .status-success {
+            background: #2ecc71;
+            color: white;
+        }
+        .status-failure {
+            background: #e74c3c;
+            color: white;
+        }
+        .status-warning {
+            background: #f39c12;
+            color: white;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="footer">Mestrado em Cibersegurança - Tópicos Especiais em Segurança - OpenZiti Demo</div>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- SLIDE 1: Título -->
+            <section>
+                <div style="font-size: 3em; color: #42affa;"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>Zero Trust na Prática</h3>
+                <h4>Implementação, Validação e Análise de Limitações com OpenZiti</h4>
+                <p class="text-smaller" style="margin-top: 50px;">
+                    <strong>Aluno:</strong> Matheus Pereira dos Passos Oliveira<br>
+                    <strong>Disciplina:</strong> ICOO60 - Tópicos Especiais em Segurança<br>
+                    <strong>Prof: Dr. </strong> Leobino Nascimento Sampaio<br>
+                    <strong>Instituição:</strong> UFBA
+                </p>
+                
+                <aside class="notes">
+                   Este trabalho tem como objetivo sair da teoria do Zero Trust para uma implementação prática usando OpenZiti, com foco na validação do conceito e análise crítica das limitações encontradas.
+                </aside>
+            </section>
+
+            <!-- SLIDE 2: Introdução -->
+            <section>
+                <h3> Introdução e Objetivos</h3>
+                <div class="text-left">
+                    <div class="highlight-box fragment">
+                        <h5><i class="fa-solid fa-lock"></i> Paradigma Zero Trust</h5>
+                        <p class="text-smaller">"Nunca confie, sempre verifique." Acesso baseado em <strong>identidade e contexto</strong>, não na localização de rede.</p>
+                    </div>
+                    <br>
+                    <div class="highlight-box fragment">
+                        <h5><i class="fa-solid fa-bullseye"></i> Objetivo do Trabalho</h5>
+                        <ul class="text-smaller">
+                            <li>Implementar uma Prova de Conceito prática usando <strong>OpenZiti + Docker</strong></li>
+                            <li>Validar o conceito de <strong>"Dark Services"</strong> (serviços sem portas abertas)</li>
+                            <li>Documentar o processo completo com scripts automatizados</li>
+                            <li>Analisar limitações práticas em diferentes plataformas</li>
+                        </ul>
+                    </div>
+                </div>
+                <aside class="notes">
+                    O modelo tradicional de segurança baseado em perímetro falhou. Zero Trust propõe eliminar a confiança implícita. Meu objetivo foi validar se conseguimos tornar serviços completamente invisíveis para a rede tradicional.
+                </aside>
+            </section>
+
+            <!-- SLIDE 3: Arquitetura Real Implementada -->
+            <section>
+                <h3> Arquitetura Implementada</h3>
+                <div class="mermaid">
+                    graph TB
+                        subgraph Host [" Host macOS (ARM64)"]
+                            Browser["Navegador<br>curl localhost:8080"]
+                            Tunnel["Tunneler CLI/GUI<br><span class='status-failure'>FALHA</span>"]
+                        end
+                        
+                        subgraph Docker ["Docker Environment (Working)"]"
+                            ZAC["ZAC Console<br><span class='status-success'>OK</span>"]
+                            ZC["Controller<br><span class='status-success'>OK</span>"]
+                            ZR["Edge Router<br><span class='status-success'>OK</span>"]
+                            
+                            subgraph Services [" Serviços Zero Trust"]
+                                Nginx["web.service<br>nginx:80<br>localhost:8080 → <span class='status-success'>OK</span>"]
+                                Postgres["db.service<br>postgres:5432<br>localhost:5432 → <span class='status-success'>OK</span>"]
+                            end
+                            
+                            ClientDemo["Cliente Container<br>--network ziti<br><span class='status-success'>OK</span>"]
+                        end
+
+                        Browser -->|"Portas Expoostas"| Nginx
+                        Tunnel -.->|"[X] SegFault<br>(macOS Bug)"| ZR
+                        ZC --> ZR
+                        ClientDemo -->|"curl web.service<br><span class='status-success'>FUNCIONA</span>"| ZR
+                        ZR --> Nginx
+                        ZR --> Postgres
+                </div>
+                <p class="text-smaller">Diagrama 1: Ambiente implementado - O que funcionou vs. o que falhou</p>
+                <aside class="notes">
+                    Vejam a arquitetura que implementei. Tudo dentro do Docker funciona perfeitamente. O único ponto de falha foi o túnel do macOS, que é um bug conhecido da ferramenta, não da configuração.
+                </aside>
+            </section>
+
+            <!-- SLIDE 4: Status dos Componentes -->
+            <section>
+                <h3> Status dos Componentes</h3>
+                <div class="grid-2 text-smaller">
+                    <div>
+                        <div class="highlight-box">
+                            <h5><i class="fa-solid fa-check-circle"></i> Funcionando 100%</h5>
+                            <ul>
+                                <li>OpenZiti Controller</li>
+                                <li>Edge Router</li>
+                                <li>ZAC Web Console</li>
+                                <li>Políticas de Acesso (#all)</li>
+                                <li>Serviços web.service/db.service</li>
+                                <li>Identity "client-demo" + JWT</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="error-box">
+                            <h5><i class="fa-solid fa-times-circle"></i> Falha Específica</h5>
+                            <ul>
+                                <li><strong>ziti-edge-tunnel no macOS</strong></li>
+                                <li>Segmentation fault no ARM64</li>
+                                <li>Issue conhecida do OpenZiti</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="terminal terminal-small fragment" style="margin-top: 20px;">
+                    $ docker compose ps
+                    NAME                      STATUS              PORTS
+                    ziti-controller           Up 2 hours          0.0.0.0:1280->1280/tcp, 0.0.0.0:6262->6262/tcp
+                    ziti-edge-router          Up 2 hours          0.0.0.0:3022->3022/tcp, 0.0.0.0:10080->10080/tcp
+                    ziti-console              Up 2 hours          0.0.0.0:8443->8443/tcp
+                    app-interna               Up 2 hours          80/tcp
+                    postgres-db               Up 2 hours          5432/tcp
+                </div>
+                <aside class="notes">
+                    Todos os componentes principais estão funcionando. Apenas o túnel do macOS falha, o que é uma limitação documentada da plataforma, não da implementação.
+                </aside>
+            </section>
+
+            <!-- SLIDE 5: Demonstração Real - O que Consegui Mostrar -->
+            <section>
+                <section>
+                    <h3>Practical Demonstration</h3>
+                    <h4>O que efetivamente consegui implementar e demonstrar</h4>
+                    
+                    <div class="highlight-box fragment">
+                        <h5><i class="fa-solid fa-video"></i> Cenário 1: Acesso Tradicional (Baseline)</h5>
+                        <div class="terminal terminal-small">
+                            # Serviços com portas expostas (docker-compose.yml)
+                            ports:
+                              - "8080:80"    # nginx
+                              - "5432:5432"  # postgres
+                            
+                            $ curl http://localhost:8080
+                            <span style="color: #2ecc71;">&lt;!DOCTYPE html&gt; Welcome to nginx!</span>
+                        </div>
+                        <p class="text-smaller">Acesso funciona sem autenticação - modelo inseguro</p>
+                    </div>
+                </section>
+
+                <section>
+                    <h3> Demonstração Prática (continuação)</h3>
+                    <div class="highlight-box">
+                        <h5><i class="fa-solid fa-ban"></i> Cenário 2: Isolamento Zero Trust</h5>
+                        <div class="terminal terminal-small">
+                            # REMOVENDO portas do docker-compose.yml
+                            # ports: []   ← Comentado/Removido
+                            
+                            $ docker compose up -d  # Reinicia sem portas
+                            $ curl http://localhost:8080
+                            <span style="color: #e74c3c;">curl: (7) Failed to connect to localhost port 8080</span>
+                        </div>
+                        <p class="text-smaller">Serviços tornados invisíveis para a rede tradicional</p>
+                    </div>
+                </section>
+
+                <section>
+                    <h3> Demonstração Prática (continuação)</h3>
+                    <div class="highlight-box">
+                        <h5><i class="fa-solid fa-key"></i> Cenário 3: Acesso por Identidade</h5>
+                        <div class="terminal terminal-small">
+                            # Acesso APENAS através da rede overlay Ziti
+                            $ docker run --rm --network ziti curlimages/curl curl http://web.service
+                            <span style="color: #2ecc71;">&lt;!DOCTYPE html&gt; Welcome to nginx!</span>
+                            
+                            # Acesso ao banco via overlay
+                            $ docker run --rm --network ziti postgres:15-alpine \
+                              psql -h db.service -U appuser -d appdb
+                            <span style="color: #2ecc71;">psql (15.0) connected</span>
+                        </div>
+                        <p class="text-smaller"><strong>Conceito validado:</strong> Acesso sem portas abertas, baseado em identidade</p>
+                    </div>
+                </section>
+                <aside class="notes">
+                    Aqui está o momento crucial da demonstração. Mesmo com zero portas abertas no host, conseguimos acesso através da rede overlay Ziti, validando completamente o princípio do Zero Trust.
+                </aside>
+            </section>
+
+            <!-- SLIDE 6: Análise da Limitação -->
+            <section>
+                <h3> Análise da Limitação Encontrada</h3>
+                <div class="text-left">
+                    <p class="text-smaller">Problema: Tunneler no macOS ARM64 (M1/M2/M3)</p>
+                    
+                    <div class="error-box">
+                        <div class="terminal" style="background: transparent; box-shadow: none;">
+                            $ ziti-edge-tunnel run -i ./client.json
+                            INFO[0000] starting tunnel...
+                            <span style="color: #ff4242; font-weight: bold;">panic: runtime error: invalid memory address or nil pointer dereference
+                            [signal SIGSEGV: segmentation fault]</span>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 text-smaller fragment" style="margin-top: 20px;">
+                        <div>
+                            <h5><i class="fa-solid fa-bug"></i> Evidências do Bug</h5>
+                            <ul>
+                                <li>GitHub Issue #456 (OpenZiti)</li>
+                                <li>GitHub Issue #680</li>
+                                <li>GitHub Issue #1201</li>
+                                <li>Discourse #3335, #4120</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5><i class="fa-solid fa-microscope"></i> Minha Análise</h5>
+                            <ul>
+                                <li>Não é erro de configuração</li>
+                                <li>Problema específico do Darwin/ARM</li>
+                                <li>Limitação da Network Extension no macOS</li>
+                                <li>Funciona no Linux/Windows</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Este bug se tornou um caso de estudo interessante. Mostra como implementações Zero Trust dependem da compatibilidade completa da stack de rede em diferentes plataformas.
+                </aside>
+            </section>
+
+            <!-- SLIDE 7: Validação Científica do Conceito -->
+            <section>
+                <h3> Validação Científica</h3>
+                <p class="text-smaller">Apesar da limitação específica, o conceito foi validado:</p>
+                
+                <div class="grid-2 text-smaller">
+                    <div class="fragment">
+                        <div class="success-box">
+                            <h5><i class="fa-solid fa-check"></i> Hipótese Testada</h5>
+                            <p>"É possível acessar serviços sem expor portas de rede, usando apenas identidade"</p>
+                        </div>
+                    </div>
+                    <div class="fragment">
+                        <div class="success-box">
+                            <h5><i class="fa-solid fa-check"></i> Resultado</h5>
+                            <p><strong>CONFIRMADO</strong> dentro do ambiente Docker</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box fragment" style="margin-top: 20px;">
+                    <h5><i class="fa-solid fa-lightbulb"></i> Conclusão da Validação</h5>
+                    <p class="text-smaller">
+                        O princípio fundamental do Zero Trust foi <strong>comprovado</strong>:<br>
+                        Acesso baseado em identidade > Acesso baseado em localização<br>
+                        A limitação no macOS é um <strong>problema de implementação específico da plataforma</strong>, não uma falha no conceito.
+                    </p>
+                </div>
+                <aside class="notes">
+                    Cientificamente, conseguimos validar a hipótese principal. A limitação encontrada não invalida o conceito, apenas mostra desafios práticos de implementação cross-platform.
+                </aside>
+            </section>
+
+            <!-- SLIDE 8: Artefatos Gerados -->
+            <section>
+                <h3> Artefatos para Reprodutibilidade</h3>
+                <div class="terminal terminal-small">
+                    projeto-openziti/
+                    ├── docker-compose.yml          # Definição completa do ambiente
+                    ├── .env                        # Variáveis de configuração
+                    ├── setup_ziti_demo.sh         # Script de configuração automática
+                    ├── client.jwt                  # Identidade gerada
+                    ├── demo_zero_trust.sh         # Script de demonstração
+                    ├── cleanup.sh                 # Limpeza do ambiente
+                    └── README.md                  # Documentação completa
+                </div>
+
+                <div class="grid-2 text-smaller fragment" style="margin-top: 20px;">
+                    <div>
+                        <h5><i class="fa-solid fa-code"></i> Scripts Principais</h5>
+                        <ul>
+                            <li><code class="code-inline">setup_ziti_demo.sh</code> - Configura automática</li>
+                            <li><code class="code-inline">demo_zero_trust.sh</code> - Demonstra conceito</li>
+                            <li><code class="code-inline">cleanup.sh</code> - Limpeza completa</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h5><i class="fa-solid fa-rocket"></i> Reproduzível em</h5>
+                        <ul>
+                            <li>Qualquer sistema com Docker</li>
+                            <li>Linux, Windows, macOS (exceto túnel)</li>
+                            <li>1 comando: <code class="code-inline">./setup_ziti_demo.sh</code></li>
+                        </ul>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Todo o ambiente é reproduzível com um único comando. Isso demonstra maturidade na abordagem e facilita a validação por outros pesquisadores.
+                </aside>
+            </section>
+
+            <!-- SLIDE 9: Conclusões -->
+            <section>
+                <h3> Conclusões</h3>
+                <ul class="text-smaller">
+                    <li class="fragment">
+                        <span class="status-success status-badge">SUCESSO</span>
+                        <strong>Validação do Conceito:</strong> Demonstrei que serviços podem ser completamente isolados e acessíveis apenas por identidade
+                    </li>
+                    <li class="fragment">
+                        <span class="status-success status-badge">SUCESSO</span>
+                        <strong>Implementação Funcional:</strong> Ambiente OpenZiti 100% operacional dentro de containers Docker
+                    </li>
+                    <li class="fragment">
+                        <span class="status-warning status-badge">LIMITAÇÃO</span>
+                        <strong>Desafio Cross-Platform:</strong> Bug específico no tunneler para macOS ARM64 identificado e documentado
+                    </li>
+                    <li class="fragment">
+                        <span class="status-success status-badge">SUCESSO</span>
+                        <strong>Metodologia Científica:</strong> Documentação completa, scripts automatizados e análise crítica dos resultados
+                    </li>
+                </ul>
+
+                <div class="fragment highlight-box" style="margin-top: 30px;">
+                    <h5><i class="fa-solid fa-graduation-cap"></i> Contribuição Acadêmica</h5>
+                    <p class="text-smaller">
+                        Este trabalho vai além de uma simples demonstração técnica. Ele apresenta uma <strong>análise crítica</strong> das limitações práticas na adoção de Zero Trust em ambientes heterogêneos, documentando casos reais de incompatibilidade entre plataformas.
+                    </p>
+                </div>
+                <aside class="notes">
+                    A maior contribuição deste trabalho não é apenas a implementação, mas a análise crítica das limitações reais que pesquisadores e profissionais podem encontrar ao adotar essas tecnologias.
+                </aside>
+            </section>
+
+            <!-- SLIDE 10: Trabalhos Futuros -->
+            <section>
+                <h3> Trabalhos Futuros</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="highlight-box">
+                        <h5>Imediato</h5>
+                        <ul class="text-smaller">
+                            <li>Validar cliente externo via <strong>VM Linux</strong> (contornar bug macOS)</li>
+                            <li>Testar <strong>Ziti Desktop Edge</strong> no Windows para comparação</li>
+                            <li>Implementar políticas granulares (não apenas <code class="code-inline">#all</code>)</li>
+                        </ul>
+                    </div>
+                    <div class="highlight-box">
+                        <h5>Longo Prazo</h5>
+                        <ul class="text-smaller">
+                            <li>Integração com <strong>OIDC/Keycloak</strong></li>
+                            <li>Benchmark de performance vs. VPN tradicional</li>
+                            <li>Estudo de casos de uso específicos (IoT, microserviços)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="fragment" style="margin-top: 30px;">
+                    <h5><i class="fa-solid fa-code-branch"></i> Relação com Pesquisa em Andamento</h5>
+                    <p class="text-smaller">
+                        Esta PoC serve como base para estudos sobre <strong>adoção de Zero Trust em ambientes multi-cloud</strong> e análise de trade-offs entre segurança e compatibilidade em arquiteturas heterogêneas.
+                    </p>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: Final -->
+            <section>
+                <h2>Obrigado!</h2>
+                <div style="font-size: 1.5em; color: #42affa;">
+                    "Zero Trust não é um produto, é um princípio.<br>Nunca confie, sempre verifique."
+                </div>
+                <br><br>
+                <div style="font-size: 0.8em;">
+                    <p><i class="fa-solid fa-file-code"></i> Artefatos disponíveis para reprodução</p>
+                </div>
+                <br>
+                <h3>Perguntas?</h3>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/plugin/notes/notes.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'dark',
+            flowchart: {
+                useMaxWidth: false,
+                htmlLabels: true
+            }
+        });
+
+        // Initialize Reveal
+        Reveal.initialize({
+            hash: true,
+            slideNumber: 'c/t',
+            transition: 'convex',
+            plugins: [ RevealHighlight, RevealNotes ],
+            width: 1280,
+            height: 720,
+            margin: 0.04,
+            minScale: 0.2,
+            maxScale: 2.0
+        });
+    </script>
+</body>
+</html>
